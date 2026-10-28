@@ -21,6 +21,16 @@ class VehiculesAdmin(admin.ModelAdmin):
     ordering = ("immatriculation",)
     date_hierarchy = "created_at"
     list_per_page = 25
-
+    fieldsets = (
+        ('Informations du véhicule', {
+            'fields': ('immatriculation', 'entreprise', 'type_vehicule', 'capacite_kg')
+        }),
+        ('Disponibilité', {
+            'fields': ('disponible',)
+        }),
+        ('Date système', {
+            'fields': ('created_at', 'updated_at')
+        }),
+    )
     readonly_fields = ("created_at", "updated_at")
 

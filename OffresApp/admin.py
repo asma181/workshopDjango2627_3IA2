@@ -6,6 +6,7 @@ from .models import Offre
 
 @admin.register(Offre)
 class OffreAdmin(admin.ModelAdmin):
+
     list_display = (
         "id",
         "expedition",
@@ -13,13 +14,15 @@ class OffreAdmin(admin.ModelAdmin):
         "vehicule",
         "prix",
         "delai_jours",
-        "statut_colore",
         "date_proposition",
         "created_at",
         "updated_at",
+        "status_colore",
+        "status",
     )
 
-    list_filter = ("statut", "date_proposition")
+    list_filter = ("status", "date_proposition")
+
     search_fields = (
         "expedition__reference",
         "transporteur__username",
@@ -33,14 +36,38 @@ class OffreAdmin(admin.ModelAdmin):
 
     autocomplete_fields = ("expedition", "transporteur", "vehicule")
 
+    fieldsets = (
+        ("Informations de l'offre", {
+            "fields": (
+                "expedition",
+                "transporteur",
+                "vehicule",
+                "prix",
+                "delai_jours",
+                "status",
+            )
+        }),
+        ("Suivi du status", {
+            "fields": ("status_colore",)
+        }),
+        ("Date système", {
+            "fields": (
+                "date_proposition",
+                "created_at",
+                "updated_at",
+            )
+        }),
+    )
+
     readonly_fields = (
+        "status_colore",
         "date_proposition",
         "created_at",
         "updated_at",
     )
 
-    @admin.display(description="Statut")
-    def statut_colore(self, obj):
+    @admin.display(description="status")
+    def status_colore(self, obj):
         couleurs = {
             "proposee": "#F0AD4E",
             "acceptee": "#5CB85C",
@@ -48,10 +75,12 @@ class OffreAdmin(admin.ModelAdmin):
             "retiree": "#777777",
         }
 
-        return format_html(
-            '<span style="color:white; background:{}; '
-            'padding:4px 8px; border-radius:4px;">{}</span>',
-            couleurs.get(obj.statut, "#999999"),
-            obj.get_statut_display(),
-        )
+        if obj is None:
+            return "-"
 
+        return format_html(
+            '<span style="color:white;background:{};padding:3px 8px;'
+            'border-radius:4px;">{}</span>',
+            couleurs.get(obj.status, "#999"),
+            obj.get_status_display(),
+        )

@@ -30,7 +30,7 @@ class Expedition(models.Model):
         validators=[MinValueValidator(0.01)],
     )
 
-    statut = models.CharField(
+    status = models.CharField(
         max_length=20,
         choices=[
             ("publiee", "Publiée"),

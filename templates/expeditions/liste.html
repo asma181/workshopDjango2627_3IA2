@@ -1,0 +1,8 @@
+<h1>liste des expeditions</h1>
+<ul>
+    {% for expedition in expeditions %}
+        <li> <a href="{% url 'detail_expedition' reference=expedition.reference %}">{{ expedition.reference }}</a></li>
+        {% empty %}
+            <li>Aucune expédition trouvee.</li>
+        {% endfor %}
+</ul>

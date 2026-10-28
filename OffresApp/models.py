@@ -31,7 +31,7 @@ class Offre(models.Model):
         validators=[MinValueValidator(1)],
     )
 
-    statut = models.CharField(
+    status = models.CharField(
         max_length=20,
         choices=STATUT_CHOICES,
         default="proposee",
@@ -87,9 +87,9 @@ class Offre(models.Model):
         # 2. Une nouvelle offre proposée exige une expédition publiée.
         if (
             self._state.adding
-            and self.statut == "proposee"
+            and self.status == "proposee"
             and self.expedition_id
-            and self.expedition.statut != "publiee"
+            and self.expedition.status != "publiee"
         ):
             raise ValidationError({
                 "expedition": (
@@ -101,13 +101,13 @@ class Offre(models.Model):
         # 3. Pas de deux offres proposées par la même entreprise
         #    pour la même expédition.
         if (
-            self.statut == "proposee"
+            self.status == "proposee"
             and self.expedition_id
             and entreprise_transporteur is not None
         ):
             doublons = Offre.objects.filter(
                 expedition_id=self.expedition_id,
-                statut="proposee",
+                status="proposee",
                 transporteur__entreprise__pk=(
                     entreprise_transporteur.pk
                 ),
@@ -131,7 +131,7 @@ class Offre(models.Model):
             # pour créer une nouvelle offre proposée.
             if (
                 self._state.adding
-                and self.statut == "proposee"
+                and self.status == "proposee"
                 and not self.vehicule.disponible
             ):
                 raise ValidationError({
@@ -201,26 +201,26 @@ class Offre(models.Model):
 
             # 6. Cascade lors de l'acceptation d'une offre.
             if (
-                self.statut == "acceptee"
+                self.status == "acceptee"
                 and ancien_statut != "acceptee"
             ):
                 # L'expédition devient attribuée.
                 self.expedition.__class__.objects.filter(
                     pk=self.expedition_id
-                ).update(statut="attribuee")
+                ).update(status="attribuee")
 
                 # Toutes les autres offres proposées sont refusées.
                 Offre.objects.filter(
                     expedition_id=self.expedition_id,
-                    statut="proposee",
+                    status="proposee",
                 ).exclude(
                     pk=self.pk
                 ).update(
-                    statut="refusee"
+                    status="refusee"
                 )
 
     def __str__(self):
         return (
             f"Offre {self.pk} - "
-            f"{self.prix} - {self.statut}"
+            f"{self.prix} - {self.status}"
         )
