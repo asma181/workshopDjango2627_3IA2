@@ -3,7 +3,7 @@ from django.shortcuts import render
 from .models import Expedition
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
-from django.views.generic import ListView
+from django.views.generic import ListView,DetailView
 
 # Create your views here.
 def home(request, nom="asma"):
@@ -48,3 +48,20 @@ expedition.offre_set
         .order_by('-date_proposition')
     )
     return render(request, 'expeditions/detail.html', {'expedition': expedition, 'offres': offres},)
+
+
+class ExpeditionDetailView(DetailView):
+    model = Expedition
+    template_name = 'expeditions/detail.html'
+    context_object_name = 'expedition'
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['offres'] = (
+        self.object.offres # Or related_name
+        .select_related('transporteur', 'vehicule')
+        )
+        return context
+
+

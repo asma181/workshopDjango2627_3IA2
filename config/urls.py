@@ -17,14 +17,13 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import include, path
-from ExpeditionsApp.views import home, homeWithName
+from ExpeditionsApp.views import home, homeWithName,ListeExpeditionsView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", home, {"nom": "asma"}),
-    path("<str:nom>/", homeWithName, name="homeWithName"),
     path("expedition/", include("ExpeditionsApp.urls")),
-    path("expeditions/", ListeExpeditionsView.as_view(), name="liste_expeditions"),
+    path("vehicule/", include("VehiculesApp.urls")),
+    path("", home, name="homepage"),    
 
 ]
 

@@ -1,0 +1,47 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Liste des véhicules{% endblock %}
+
+{% block content %}
+
+<h1>Liste des véhicules</h1>
+
+<a href="{% url 'vehiculesApp:create' %}">
+    Ajouter un véhicule
+</a>
+
+<table border="1">
+    <tr>
+        <th>Capacité (kg)</th>
+        <th>Immatriculation</th>
+        <th>Type de véhicule</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for v in vehicules %}
+        <tr>
+            <td>{{ v.capacite_kg }}</td>
+            <td>{{ v.immatriculation }}</td>
+            <td>{{ v.type_vehicule }}</td>
+
+            <td>
+                <a href="{% url 'vehiculesApp:update' v.pk %}">
+                    Modifier
+                </a>
+
+                |
+
+                <a href="{% url 'vehiculesApp:delete' v.pk %}">
+                    Supprimer
+                </a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="4">Aucun véhicule disponible</td>
+        </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

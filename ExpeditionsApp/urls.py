@@ -1,9 +1,9 @@
 
 from django.urls import path
-from .views import detail_expedition, liste_expeditions
+from .views import detail_expedition,ExpeditionDetailView,ListeExpeditionsView
 
 urlpatterns = [
-    path("", liste_expeditions, name="liste_expeditions"),
-    path("detail/<str:reference>/", detail_expedition, name="detail_expedition"),
-    path("<str:reference>/", detail_expedition, name="detail_expedition"),
+    path("", ListeExpeditionsView.as_view(), name="liste_expeditions"),
+    path("detail/<str:reference>/", ExpeditionDetailView.as_view(), name="expedition_detail"),
+    
 ]
