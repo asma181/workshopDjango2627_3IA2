@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{# Liste des expéditions. Contexte : object_list (+ page_obj / is_paginated si pagination). #}
+{% block title %}Expéditions — TransConnect{% endblock %}
+{% block page_title %}{% if user.role == 'chargeur' %}Mes expéditions{% else %}Expéditions{% endif %}{% endblock %}
+{% block crumb %}Expéditions{% endblock %}
+{% block banner_extra %}
+  {% if user.role == 'chargeur' or user.role == 'admin' %}
+  <div class="banner-actions"><a class="btn btn-primary" href="{{ expedition_create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Nouvelle expédition</a></div>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <form class="toolbar" method="get">
+    <div class="search"><svg class="ico"><use href="#i-search"/></svg><input name="q" value="{{ request.GET.q }}" placeholder="Rechercher une référence (EXP-26-…)"></div>
+    <input type="number" min="0" name="poids_max" value="{{ request.GET.poids_max }}" placeholder="Poids max (kg)" style="height:46px;width:170px;padding:0 12px;border:1.5px solid #e1e7ef;border-radius:9px;background:#f8fafc;font:inherit">
+    <input type="hidden" name="status" value="{{ request.GET.status }}">
+    <button class="btn btn-dark btn-sm" type="submit" style="height:46px">Filtrer</button>
+  </form>
+  <div class="chips">
+    <a class="chip{% if not request.GET.status %} active{% endif %}" href="?">Toutes</a>
+    <a class="chip{% if request.GET.status == 'publiee' %} active{% endif %}" href="?status=publiee">Publiées</a>
+    <a class="chip{% if request.GET.status == 'attribuee' %} active{% endif %}" href="?status=attribuee">Attribuées</a>
+    <a class="chip{% if request.GET.status == 'en_cours' %} active{% endif %}" href="?status=en_cours">En cours</a>
+    <a class="chip{% if request.GET.status == 'livree' %} active{% endif %}" href="?status=livree">Livrées</a>
+    <a class="chip{% if request.GET.status == 'annulee' %} active{% endif %}" href="?status=annulee">Annulées</a>
+  </div>
+  {% include "expedition/_table.html" with rows=object_list %}
+  {% include "_pagination.html" %}
+</div></main>
+{% endblock %}

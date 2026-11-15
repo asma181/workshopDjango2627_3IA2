@@ -1,0 +1,22 @@
+{% extends "form_base.html" %}
+{# Ajout (object absent) ou modification (object défini) d'un véhicule. #}
+{% block title %}{% if object.pk %}Modifier le véhicule{% else %}Ajouter un véhicule{% endif %} — TransConnect{% endblock %}
+{% block page_title %}{% if object.pk %}Modifier {{ object.immatriculation }}{% else %}Ajouter un véhicule{% endif %}{% endblock %}
+{% block crumb %}<a href="{{ vehicules_url|default:'#' }}">Véhicules</a> / {% if object.pk %}Modifier{% else %}Nouveau{% endif %}{% endblock %}
+{% block form_icon %}<svg class="ico"><use href="#i-truck"/></svg>{% endblock %}
+{% block form_title %}Caractéristiques du véhicule{% endblock %}
+{% block form_sub %}La capacité sert à vérifier qu'une offre est possible pour une expédition.{% endblock %}
+{% block cancel_url %}{{ vehicules_url|default:'#' }}{% endblock %}
+{% block form_aside %}
+  <div class="aside-card">
+    <h4><svg class="ico"><use href="#i-weight"/></svg> Capacités indicatives</h4>
+    <p style="margin:10px 0 0;font-size:.93rem">Une offre est refusée si le poids de l'expédition dépasse le maximum du type de véhicule :</p>
+    <table>
+      <tr><td>Camionnette</td><td>1 500 kg</td></tr>
+      <tr><td>Fourgon</td><td>3 500 kg</td></tr>
+      <tr><td>Camion porteur</td><td>19 000 kg</td></tr>
+      <tr><td>Semi-remorque</td><td>26 000 kg</td></tr>
+    </table>
+  </div>
+  <div class="aside-note">Le véhicule doit appartenir à une entreprise de type <strong>transporteur</strong>. Un véhicule « indisponible » ne peut pas être utilisé pour une nouvelle offre.</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "form_base.html" %}
+{# Ajout (object absent) ou modification (object défini) d'une expédition. #}
+{% block title %}{% if object.pk %}Modifier l'expédition{% else %}Publier une expédition{% endif %} — TransConnect{% endblock %}
+{% block page_title %}{% if object.pk %}Modifier {{ object.reference }}{% else %}Publier une expédition{% endif %}{% endblock %}
+{% block crumb %}<a href="{{ expeditions_url|default:'#' }}">Expéditions</a> / {% if object.pk %}Modifier{% else %}Nouvelle{% endif %}{% endblock %}
+{% block form_icon %}<svg class="ico"><use href="#i-box"/></svg>{% endblock %}
+{% block form_title %}{% if object.pk %}Modifier l'expédition{% else %}Détails du transport{% endif %}{% endblock %}
+{% block form_sub %}Indiquez le poids de la marchandise : les transporteurs pourront vous répondre.{% endblock %}
+{% block cancel_url %}{{ expeditions_url|default:'#' }}{% endblock %}
+{% block submit_label %}{% if object.pk %}Enregistrer{% else %}Publier l'expédition{% endif %}{% endblock %}
+{% block form_aside %}
+  <div class="aside-card">
+    <h4><svg class="ico"><use href="#i-bolt"/></svg> Bon à savoir</h4>
+    <ul>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>La référence <code>EXP-AA-NNNNN</code> est générée automatiquement à la publication.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Seule une entreprise de type <strong>chargeur</strong> peut publier une expédition.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Une expédition « publiée » reçoit des offres ; elle devient « attribuée » dès qu'une offre est acceptée.</span></li>
+    </ul>
+  </div>
+{% endblock %}

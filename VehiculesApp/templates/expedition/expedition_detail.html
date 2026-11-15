@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{# Détail d'une expédition. Contexte : object ; pour un transporteur : mon_offre (son offre, si elle existe) et form (OffreForm, optionnel). #}
+{% block title %}{{ object.reference }} — TransConnect{% endblock %}
+{% block page_title %}Expédition {{ object.reference }}{% endblock %}
+{% block crumb %}<a href="{{ expeditions_url|default:'#' }}">Expéditions</a> / {{ object.reference }}{% endblock %}
+{% block banner_extra %}
+  {% if user.role == 'admin' or object.entreprise_id == user.entreprise.pk %}
+    {% url 'expedition_update' object.pk as update_url %}{% url 'expedition_delete' object.pk as delete_url %}
+    <div class="banner-actions" style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-primary btn-sm" href="{{ update_url|default:'#' }}"><svg class="ico"><use href="#i-pen"/></svg> Modifier</a>
+      <a class="btn btn-ghost-light btn-sm" href="{{ delete_url|default:'#' }}"><svg class="ico"><use href="#i-trash"/></svg> Supprimer</a>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <div class="detail">
+    {% include "expedition/_resume.html" with e=object %}
+
+    <div class="card">
+      {% if user.role != 'transporteur' %}
+        {# Vue chargeur / admin : offres reçues, comparées #}
+        {% with offres=object.offres.all %}
+        {% with moins=offres|dictsort:"prix"|first plus=offres|dictsort:"delai_jours"|first %}
+          <h3><svg class="ico"><use href="#i-tag"/></svg> Offres reçues ({{ offres|length }})</h3>
+          {% for o in offres %}{% include "offre/_carte.html" with mode="chargeur" expedition=object %}
+          {% empty %}<div class="empty"><svg class="ico"><use href="#i-clock"/></svg><p>Aucune offre pour le moment. Les transporteurs peuvent répondre tant que l'expédition est publiée.</p></div>
+          {% endfor %}
+        {% endwith %}{% endwith %}
+
+      {% elif mon_offre %}
+        <h3><svg class="ico"><use href="#i-tag"/></svg> Votre offre</h3>
+        {% with o=mon_offre %}{% include "offre/_carte.html" with mode="transporteur" expedition=object %}{% endwith %}
+        {% if mon_offre.status == 'acceptee' %}<div class="notice">Félicitations ! Le chargeur vous a attribué ce transport.</div>{% endif %}
+
+      {% elif form %}
+        {% include "offre/_form.html" with expedition=object action=offre_action %}
+
+      {% elif object.status == 'publiee' %}
+        {% url 'offre_create' as offre_create_url %}
+        <h3><svg class="ico"><use href="#i-tag"/></svg> Faire une offre</h3>
+        <p class="muted">Proposez un prix et un délai avec l'un de vos véhicules disponibles.</p>
+        <a class="btn btn-primary" href="{{ offre_create_url|default:'#' }}?expedition={{ object.pk }}">Faire une offre <svg class="ico"><use href="#i-arrow"/></svg></a>
+
+      {% else %}
+        <div class="empty"><svg class="ico"><use href="#i-clock"/></svg><p>Cette expédition n'accepte plus d'offres.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div></main>
+{% endblock %}

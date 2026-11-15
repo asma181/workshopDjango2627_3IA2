@@ -1,0 +1,20 @@
+{% extends "form_base.html" %}
+{# Ajout (object absent) ou modification (object défini) d'une entreprise. #}
+{% block title %}{% if object.pk %}Modifier l'entreprise{% else %}Nouvelle entreprise{% endif %} — TransConnect{% endblock %}
+{% block page_title %}{% if object.pk %}Modifier {{ object.raison_sociale }}{% else %}Nouvelle entreprise{% endif %}{% endblock %}
+{% block crumb %}<a href="{{ entreprises_url|default:'#' }}">Entreprises</a> / {% if object.pk %}Modifier{% else %}Nouvelle{% endif %}{% endblock %}
+{% block form_icon %}<svg class="ico"><use href="#i-building"/></svg>{% endblock %}
+{% block form_title %}Informations de l'entreprise{% endblock %}
+{% block form_sub %}Ces informations identifient votre société auprès de vos partenaires.{% endblock %}
+{% block cancel_url %}{{ entreprises_url|default:'#' }}{% endblock %}
+{% block form_aside %}
+  <div class="aside-card">
+    <h4><svg class="ico"><use href="#i-id"/></svg> Format attendu</h4>
+    <ul>
+      <li><svg class="ico"><use href="#i-check"/></svg><span><strong>Matricule fiscale</strong> : 7 chiffres, 1 lettre, 2 lettres de code et 3 chiffres, par exemple <code>1234567/A/B/M/000</code>.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span><strong>Adresse</strong> complète : au minimum 20 caractères.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Une entreprise a <strong>un seul gérant</strong> (un compte utilisateur).</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Le type, <strong>chargeur</strong> ou <strong>transporteur</strong>, détermine ce que vous pouvez faire sur la plateforme.</span></li>
+    </ul>
+  </div>
+{% endblock %}

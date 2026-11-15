@@ -16,14 +16,30 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
-from ExpeditionsApp.views import home, homeWithName,ListeExpeditionsView
+from ExpeditionsApp.views import home
+from EntreprisesApp.views import SignUpView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("expedition/", include("ExpeditionsApp.urls")),
-    path("vehicule/", include("VehiculesApp.urls")),
-    path("", home, name="homepage"),    
+    path(
+        "accounts/login/",
+        auth_views.LoginView.as_view(template_name="entreprise/login.html"),
+        name="login",
+    ),
+    path(
+        "accounts/logout/",
+        auth_views.LogoutView.as_view(next_page="home"),
+        name="logout",
+    ),
+    path("accounts/register/", SignUpView.as_view(), name="register"),
+    path("expeditions/", include("ExpeditionsApp.urls")),
+    path("vehicules/", include("VehiculesApp.urls")),
+    path('entreprises/', include('EntreprisesApp.urls')),
+    path("offres/", include("OffresApp.urls")),
+    path("", home, name="home"),
+    path("", home, name="homepage"),
 
 ]
 

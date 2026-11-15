@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Supprimer le véhicule — TransConnect{% endblock %}
+{% block page_title %}Supprimer le véhicule{% endblock %}
+{% block crumb %}<a href="{{ vehicules_url|default:'#' }}">Véhicules</a> / Suppression{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <form class="card form-card narrow confirm" method="post">{% csrf_token %}
+    <span class="fi"><svg class="ico"><use href="#i-trash"/></svg></span>
+    <h3 style="justify-content:center">Supprimer ce véhicule ?</h3>
+    <p class="muted"><strong>{{ object.immatriculation }}</strong> · {{ object.get_type_vehicule_display }} · {{ object.capacite_kg }} kg<br>Les offres liées à ce véhicule seront supprimées. Cette action est définitive.</p>
+    <div class="form-foot">
+      <a class="btn btn-outline" href="{{ vehicules_url|default:'#' }}">Annuler</a>
+      <button class="btn btn-danger" type="submit">Oui, supprimer</button>
+    </div>
+  </form>
+</div></main>
+{% endblock %}

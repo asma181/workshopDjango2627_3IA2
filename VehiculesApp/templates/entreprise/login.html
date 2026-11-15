@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Connexion — TransConnect{% endblock %}
+{% block banner %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <span class="eyebrow">Espace membre</span>
+    <h2>Content de vous revoir</h2>
+    <p>Retrouvez vos expéditions, vos offres et vos missions en cours.</p>
+    <ul>
+      <li><svg class="ico"><use href="#i-box"/></svg> Publiez et suivez vos expéditions</li>
+      <li><svg class="ico"><use href="#i-tag"/></svg> Comparez les offres reçues</li>
+      <li><svg class="ico"><use href="#i-truck"/></svg> Gérez votre flotte et vos missions</li>
+    </ul>
+  </aside>
+  <div class="auth-form">
+    <form class="inner" method="post">{% csrf_token %}
+      <h2>Connexion</h2>
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% for field in form %}{% include "_field.html" %}{% endfor %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="btn btn-primary btn-block" type="submit">Se connecter <svg class="ico"><use href="#i-arrow"/></svg></button>
+      <p class="muted center" style="margin-top:18px">Pas encore de compte ? <a href="{{ register_url|default:'#' }}">Inscrivez-vous</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

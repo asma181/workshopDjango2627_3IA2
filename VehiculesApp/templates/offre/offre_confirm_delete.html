@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Supprimer l'offre — TransConnect{% endblock %}
+{% block page_title %}Supprimer l'offre{% endblock %}
+{% block crumb %}<a href="{{ offres_url|default:'#' }}">Offres</a> / Suppression{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <form class="card form-card narrow confirm" method="post">{% csrf_token %}
+    <span class="fi"><svg class="ico"><use href="#i-trash"/></svg></span>
+    <h3 style="justify-content:center">Supprimer cette offre ?</h3>
+    <p class="muted"><strong>{{ object.expedition.reference }}</strong><br>{{ object.prix|floatformat:"-2" }} DT · {{ object.delai_jours }} jour{{ object.delai_jours|pluralize }}<br>Cette action est définitive.</p>
+    <div class="form-foot">
+      <a class="btn btn-outline" href="{{ offres_url|default:'#' }}">Annuler</a>
+      <button class="btn btn-danger" type="submit">Oui, supprimer</button>
+    </div>
+  </form>
+</div></main>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{# Contexte : entreprise, vehicules, suggestions (expéditions publiées compatibles), offres_en_attente (nombre), missions (offres acceptées). #}
+{% block title %}Tableau de bord — TransConnect{% endblock %}
+{% block page_title %}Bonjour, {% firstof entreprise.raison_sociale user.username %}{% endblock %}
+{% block crumb %}Tableau de bord transporteur{% endblock %}
+{% block banner_extra %}
+<div class="banner-actions"><a class="btn btn-primary" href="{{ expeditions_url|default:'#' }}"><svg class="ico"><use href="#i-search"/></svg> Parcourir les expéditions</a></div>
+{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <div class="stat-cards auto">
+    <a class="stat-card" href="{{ vehicules_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-truck"/></svg></span><div><b>{{ vehicules|length }}</b><span>Véhicules</span></div></a>
+    <a class="stat-card" href="{{ offres_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-clock"/></svg></span><div><b>{{ offres_en_attente|default:0 }}</b><span>Offres en attente</span></div></a>
+    <a class="stat-card" href="{{ offres_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-shield"/></svg></span><div><b>{{ missions|length }}</b><span>Missions remportées</span></div></a>
+  </div>
+
+  <div class="page-head"><h2>Expéditions compatibles avec votre flotte</h2><a class="btn btn-outline btn-sm" href="{{ expeditions_url|default:'#' }}">Tout voir</a></div>
+  {% if suggestions %}
+    <div class="ship-grid">{% for e in suggestions %}{% include "expedition/_card.html" with cta="Faire une offre" %}{% endfor %}</div>
+  {% else %}
+    <div class="empty"><svg class="ico"><use href="#i-box"/></svg><p>Aucune expédition publiée compatible pour l'instant.</p></div>
+  {% endif %}
+
+  <div class="grid grid-2" style="margin-top:34px">
+    <div class="card">
+      <h3><svg class="ico"><use href="#i-truck"/></svg> Ma flotte</h3>
+      {% for v in vehicules %}
+        <p style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:8px"><span><strong>{{ v.immatriculation }}</strong> · {{ v.get_type_vehicule_display }}</span><span class="muted">{{ v.capacite_kg }} kg {% if v.disponible %}<span class="badge badge-ok">dispo</span>{% else %}<span class="badge badge-off">indispo</span>{% endif %}</span></p>
+      {% empty %}<p class="muted">Aucun véhicule enregistré.</p>{% endfor %}
+      <a class="btn btn-outline btn-sm" href="{{ vehicules_url|default:'#' }}">Gérer ma flotte</a>
+    </div>
+    <div class="card">
+      <h3><svg class="ico"><use href="#i-shield"/></svg> Missions remportées</h3>
+      {% for o in missions %}
+        {% url 'expedition_detail' o.expedition_id as detail_url %}
+        <p style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:8px">
+          <a href="{{ detail_url|default:'#' }}"><strong>{{ o.expedition.reference }}</strong></a>
+          <span>{{ o.prix|floatformat:"-2" }} DT <span class="badge badge-{{ o.expedition.status }}">{{ o.expedition.get_status_display }}</span></span>
+        </p>
+      {% empty %}<p class="muted">Pas encore de mission attribuée.</p>{% endfor %}
+      <a class="btn btn-outline btn-sm" href="{{ offres_url|default:'#' }}">Mes offres</a>
+    </div>
+  </div>
+</div></main>
+{% endblock %}

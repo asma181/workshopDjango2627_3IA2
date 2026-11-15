@@ -1,0 +1,24 @@
+{# Résumé d'une expédition. Variable : e (Expedition) #}
+<div class="card">
+  <div class="route-hero" style="font-size:1.7rem">
+    <span>{{ e.reference }}</span>
+    <span class="route-line"><svg class="ico"><use href="#i-truck"/></svg></span>
+    <span>{{ e.poids_kg|floatformat:"-2" }} kg</span>
+  </div>
+  <p><span class="badge badge-{{ e.status }}">{{ e.get_status_display }}</span></p>
+  <dl class="facts">
+    <dt>Référence</dt><dd>{{ e.reference }}</dd>
+    <dt>Chargeur</dt><dd>{{ e.entreprise.raison_sociale }}</dd>
+    <dt>Poids</dt><dd>{{ e.poids_kg|floatformat:"-2" }} kg</dd>
+    <dt>Publiée le</dt><dd>{{ e.created_at|date:"d/m/Y" }}</dd>
+    <dt>Offres reçues</dt><dd>{{ e.offres.count }}</dd>
+  </dl>
+  {% if e.status != 'annulee' %}
+  <ol class="timeline">
+    <li class="done">Publiée</li>
+    <li class="{% if e.status == 'attribuee' or e.status == 'en_cours' or e.status == 'livree' %}done{% endif %}">Attribuée</li>
+    <li class="{% if e.status == 'en_cours' or e.status == 'livree' %}done{% endif %}">En cours</li>
+    <li class="{% if e.status == 'livree' %}done{% endif %}">Livrée</li>
+  </ol>
+  {% endif %}
+</div>

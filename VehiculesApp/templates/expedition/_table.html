@@ -1,0 +1,33 @@
+{# Tableau d'expéditions. Variable : rows (liste d'Expedition) #}
+{% if rows %}
+<div class="table-wrap">
+  <table class="tbl">
+    <thead><tr><th>Référence</th><th>Chargeur</th><th>Poids</th><th>Offres</th><th>Statut</th><th>Publiée le</th><th></th></tr></thead>
+    <tbody>
+      {% for e in rows %}
+      {% url 'expedition_detail' e.pk as detail_url %}{% url 'expedition_update' e.pk as update_url %}{% url 'expedition_delete' e.pk as delete_url %}
+      <tr>
+        <td><div class="cell-id"><span class="mini-avatar"><svg class="ico"><use href="#i-box"/></svg></span><strong>{{ e.reference }}</strong></div></td>
+        <td>{{ e.entreprise.raison_sociale }}</td>
+        <td>{{ e.poids_kg|floatformat:"-2" }} kg</td>
+        <td>{% if e.offres.count %}<span class="badge badge-best">{{ e.offres.count }} offre{{ e.offres.count|pluralize }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><span class="badge badge-{{ e.status }}">{{ e.get_status_display }}</span></td>
+        <td>{{ e.created_at|date:"d/m/Y" }}</td>
+        <td class="right"><div class="row-actions">
+          <a class="icon-btn" title="Voir" href="{{ detail_url|default:'#' }}"><svg class="ico"><use href="#i-eye"/></svg></a>
+          {% if user.role == 'admin' or e.entreprise_id == user.entreprise.pk %}
+            <a class="icon-btn" title="Modifier" href="{{ update_url|default:'#' }}"><svg class="ico"><use href="#i-pen"/></svg></a>
+            <a class="icon-btn danger" title="Supprimer" href="{{ delete_url|default:'#' }}"><svg class="ico"><use href="#i-trash"/></svg></a>
+          {% endif %}
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty"><svg class="ico"><use href="#i-box"/></svg>
+  <p>Aucune expédition à afficher.</p>
+  {% if user.role == 'chargeur' %}<a class="btn btn-primary" href="{{ expedition_create_url|default:'#' }}">Publier une expédition</a>{% endif %}
+</div>
+{% endif %}

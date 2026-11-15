@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{# Contexte : stats {entreprises, utilisateurs, vehicules, expeditions, offres}, expeditions (récentes). #}
+{% block title %}Administration — TransConnect{% endblock %}
+{% block page_title %}Tableau de bord administrateur{% endblock %}
+{% block crumb %}Administration{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <div class="stat-cards auto">
+    <a class="stat-card" href="{{ entreprises_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-building"/></svg></span><div><b>{{ stats.entreprises|default:0 }}</b><span>Entreprises</span></div></a>
+    <a class="stat-card" href="{{ utilisateurs_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-users"/></svg></span><div><b>{{ stats.utilisateurs|default:0 }}</b><span>Utilisateurs</span></div></a>
+    <a class="stat-card" href="{{ vehicules_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-truck"/></svg></span><div><b>{{ stats.vehicules|default:0 }}</b><span>Véhicules</span></div></a>
+    <a class="stat-card" href="{{ expeditions_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-box"/></svg></span><div><b>{{ stats.expeditions|default:0 }}</b><span>Expéditions</span></div></a>
+    <a class="stat-card" href="{{ offres_url|default:'#' }}"><span class="si"><svg class="ico"><use href="#i-tag"/></svg></span><div><b>{{ stats.offres|default:0 }}</b><span>Offres</span></div></a>
+  </div>
+  <div class="page-head"><h2>Dernières expéditions</h2><a class="btn btn-outline btn-sm" href="{{ expeditions_url|default:'#' }}">Tout voir</a></div>
+  {% include "expedition/_table.html" with rows=expeditions %}
+</div></main>
+{% endblock %}

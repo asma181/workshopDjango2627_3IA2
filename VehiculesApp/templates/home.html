@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{# Contexte : latest (expéditions publiées récentes), stats {expeditions, transporteurs, chargeurs, offres}. #}
+
+{% block banner %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow">Transport routier de marchandises</span>
+      <h1>Votre fret livré, <em>chaque offre comparée</em> en quelques clics</h1>
+      <p class="lead">Fini les heures au téléphone à négocier avec trois ou quatre transporteurs. Publiez votre expédition, recevez des offres de prix et de délai, attribuez au meilleur candidat.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="{{ register_url|default:'#' }}"><svg class="ico"><use href="#i-box"/></svg> Publier une expédition</a>
+        <a class="btn btn-ghost-light" href="{{ register_url|default:'#' }}"><svg class="ico"><use href="#i-truck"/></svg> Je suis transporteur</a>
+      </div>
+      <ul class="checks">
+        <li><svg class="ico"><use href="#i-check"/></svg> Publication en 2 minutes</li>
+        <li><svg class="ico"><use href="#i-check"/></svg> Offres comparables</li>
+        <li><svg class="ico"><use href="#i-check"/></svg> Attribution en un clic</li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      {% include "_truck.html" %}
+      <div class="float-card a"><span class="dot"><svg class="ico"><use href="#i-pin"/></svg></span><div><strong>EXP-26-00042</strong>Offre reçue il y a 2 min</div></div>
+      <div class="float-card b"><span class="dot"><svg class="ico"><use href="#i-tag"/></svg></span><div><strong>540 DT</strong>Livraison en 2 jours</div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <form class="search-panel" method="get" action="{{ expeditions_url|default:'#' }}">
+    <h3>Trouver une expédition à transporter</h3>
+    <div class="search-form filter" style="border:0;box-shadow:none;padding:0;margin:0;grid-template-columns:1fr 1fr auto">
+      <div><label for="q-r">Référence</label><input id="q-r" name="q" placeholder="ex. EXP-26-00042"></div>
+      <div><label for="q-w">Poids max (kg)</label><input id="q-w" name="poids_max" type="number" min="0" placeholder="ex. 3000"></div>
+      <button class="btn btn-primary" type="submit">Rechercher <svg class="ico"><use href="#i-arrow"/></svg></button>
+    </div>
+  </form>
+
+  {% if stats %}
+  <div class="stats">
+    <div class="stat"><b data-count="{{ stats.expeditions }}">{{ stats.expeditions }}</b><span>Expéditions publiées</span></div>
+    <div class="stat"><b data-count="{{ stats.transporteurs }}">{{ stats.transporteurs }}</b><span>Transporteurs</span></div>
+    <div class="stat"><b data-count="{{ stats.chargeurs }}">{{ stats.chargeurs }}</b><span>Chargeurs</span></div>
+    <div class="stat"><b data-count="{{ stats.offres }}">{{ stats.offres }}</b><span>Offres échangées</span></div>
+  </div>
+  {% endif %}
+</div>
+
+<section class="block" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Comment ça marche</span>
+      <h2>De la marchandise à la livraison, en trois étapes</h2>
+      <p>Un seul endroit pour publier, comparer et décider — sans appels ni e-mails dispersés.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="badge-ico"><svg class="ico"><use href="#i-box"/></svg></div><h3>Le chargeur publie</h3><p>Indiquez le poids de votre marchandise : une référence unique <strong>EXP-AA-NNNNN</strong> est générée automatiquement.</p></div>
+      <div class="step"><div class="badge-ico"><svg class="ico"><use href="#i-truck"/></svg></div><h3>Les transporteurs proposent</h3><p>Les transporteurs consultent l'expédition et déposent une offre avec leur prix, leur délai et un véhicule adapté.</p></div>
+      <div class="step"><div class="badge-ico"><svg class="ico"><use href="#i-shield"/></svg></div><h3>Vous attribuez</h3><p>Comparez les offres côte à côte, retenez la meilleure : les autres candidats sont refusés automatiquement.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block soft">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Pourquoi TransConnect</span>
+      <h2>Conçu pour le transport de marchandises</h2>
+    </div>
+    <div class="features">
+      <div class="feature"><span class="fi"><svg class="ico"><use href="#i-bolt"/></svg></span><div><h3>Publication express</h3><p>Un formulaire court : poids et c'est parti, la référence se génère toute seule.</p></div></div>
+      <div class="feature"><span class="fi"><svg class="ico"><use href="#i-tag"/></svg></span><div><h3>Offres comparées</h3><p>Prix et délai côte à côte, avec repères « moins cher » et « plus rapide ».</p></div></div>
+      <div class="feature"><span class="fi"><svg class="ico"><use href="#i-truck"/></svg></span><div><h3>Flotte contrôlée</h3><p>Une offre n'est possible que si le véhicule peut porter le poids de l'expédition.</p></div></div>
+      <div class="feature"><span class="fi"><svg class="ico"><use href="#i-pin"/></svg></span><div><h3>Suivi du statut</h3><p>Publiée, attribuée, en cours, livrée : chacun suit l'avancement.</p></div></div>
+      <div class="feature"><span class="fi"><svg class="ico"><use href="#i-building"/></svg></span><div><h3>Entreprises identifiées</h3><p>Matricule fiscale contrôlé, adresse complète et un gérant par entreprise.</p></div></div>
+      <div class="feature"><span class="fi"><svg class="ico"><use href="#i-chart"/></svg></span><div><h3>Espaces dédiés</h3><p>Un tableau de bord pour les chargeurs, un autre pour les transporteurs.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="container">
+    <div class="split">
+      <div class="for-shipper">
+        <span class="eyebrow">Chargeurs</span>
+        <h2>Gagnez des heures sur chaque expédition</h2>
+        <ul>
+          <li><svg class="ico"><use href="#i-check"/></svg> Une seule publication pour tous les transporteurs</li>
+          <li><svg class="ico"><use href="#i-check"/></svg> Comparaison prix / délai instantanée</li>
+          <li><svg class="ico"><use href="#i-check"/></svg> Attribution et suivi au même endroit</li>
+        </ul>
+        <a class="btn btn-primary" href="{{ register_url|default:'#' }}">Je suis chargeur</a>
+      </div>
+      <div class="for-carrier">
+        <span class="eyebrow" style="color:#fff">Transporteurs</span>
+        <h2>Remplissez vos camions, sans prospecter</h2>
+        <ul>
+          <li><svg class="ico"><use href="#i-check"/></svg> Toutes les expéditions publiées, filtrées par poids</li>
+          <li><svg class="ico"><use href="#i-check"/></svg> Proposez votre prix et votre délai en un formulaire</li>
+          <li><svg class="ico"><use href="#i-check"/></svg> Gérez votre flotte et vos missions</li>
+        </ul>
+        <a class="btn btn-dark" href="{{ register_url|default:'#' }}">Je suis transporteur</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if latest %}
+<section class="block soft">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">En ce moment</span>
+      <h2>Dernières expéditions publiées</h2>
+    </div>
+    <div class="ship-grid">
+      {% for e in latest %}{% include "expedition/_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="block" id="roadmap">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Feuille de route</span>
+      <h2>Une plateforme qui grandit avec ses utilisateurs</h2>
+      <p>TransConnect évolue par étapes, au rythme des besoins du terrain.</p>
+    </div>
+    <div class="roadmap">
+      <div class="mile live"><span class="tag">Disponible</span><h3><svg class="ico"><use href="#i-truck"/></svg> Site web</h3><p>Entreprises, expéditions, flottes et offres : tout se passe dans le navigateur.</p></div>
+      <div class="mile"><span class="tag">Bientôt</span><h3><svg class="ico"><use href="#i-code"/></svg> API REST</h3><p>Application mobile pour les transporteurs et connexion aux ERP des chargeurs.</p></div>
+      <div class="mile"><span class="tag">Bientôt</span><h3><svg class="ico"><use href="#i-bot"/></svg> Assistant IA</h3><p>« Trouve-moi les expéditions compatibles avec ma camionnette cette semaine. »</p></div>
+      <div class="mile"><span class="tag">Bientôt</span><h3><svg class="ico"><use href="#i-swap"/></svg> Partenaires A2A</h3><p>Négociation automatique entre systèmes, comme avec FastFret, journalisée et sécurisée.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <div>
+      <h2>Prêt à simplifier votre transport ?</h2>
+      <p>Créez votre compte gratuitement et publiez votre première expédition.</p>
+    </div>
+    <a class="btn btn-dark" href="{{ register_url|default:'#' }}">Commencer maintenant <svg class="ico"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+{% endblock %}

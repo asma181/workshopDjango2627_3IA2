@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{# Contexte : entreprise, stats {publiee, attribuee, en_cours, livree}, expeditions (récentes). #}
+{% block title %}Tableau de bord — TransConnect{% endblock %}
+{% block page_title %}Bonjour, {% firstof entreprise.raison_sociale user.username %}{% endblock %}
+{% block crumb %}Tableau de bord chargeur{% endblock %}
+{% block banner_extra %}
+<div class="banner-actions"><a class="btn btn-primary" href="{{ expedition_create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Publier une expédition</a></div>
+{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <div class="stat-cards">
+    <div class="stat-card"><span class="si"><svg class="ico"><use href="#i-box"/></svg></span><div><b>{{ stats.publiee|default:0 }}</b><span>Publiées</span></div></div>
+    <div class="stat-card"><span class="si"><svg class="ico"><use href="#i-shield"/></svg></span><div><b>{{ stats.attribuee|default:0 }}</b><span>Attribuées</span></div></div>
+    <div class="stat-card"><span class="si"><svg class="ico"><use href="#i-truck"/></svg></span><div><b>{{ stats.en_cours|default:0 }}</b><span>En cours</span></div></div>
+    <div class="stat-card"><span class="si"><svg class="ico"><use href="#i-check"/></svg></span><div><b>{{ stats.livree|default:0 }}</b><span>Livrées</span></div></div>
+  </div>
+  <div class="page-head"><h2>Dernières expéditions</h2><a class="btn btn-outline btn-sm" href="{{ expeditions_url|default:'#' }}">Tout voir</a></div>
+  {% include "expedition/_table.html" with rows=expeditions %}
+</div></main>
+{% endblock %}

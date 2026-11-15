@@ -1,0 +1,30 @@
+{# Un champ de formulaire moderne. Usage : {% include "_field.html" %} dans {% for field in form %} #}
+<div class="field{% if field.errors %} has-error{% endif %}{% if field.widget_type == 'checkbox' %} switch-row{% endif %}{% if field.widget_type == 'textarea' or field.name == 'adresse' or field.name == 'raison_sociale' %} wide{% endif %}">
+  {% if field.widget_type == 'checkbox' %}
+    <label class="switch" for="{{ field.id_for_label }}">
+      <span><strong>{{ field.label }}</strong>{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}</span>
+      {{ field }}
+    </label>
+
+  {% elif field.widget_type == 'radioselect' %}
+    <label>{{ field.label }}{% if field.field.required %} <span style="color:var(--accent-d)">*</span>{% endif %}</label>
+    <div class="radio-cards">
+      {% for radio in field %}<label class="radio-card" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+    </div>
+
+  {% elif field.widget_type == 'textarea' %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span style="color:var(--accent-d)">*</span>{% endif %}</label>
+    {{ field }}
+
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span style="color:var(--accent-d)">*</span>{% endif %}</label>
+    <div class="input-wrap{% if field.name == 'poids_kg' or field.name == 'capacite_kg' or field.name == 'prix' or field.name == 'delai_jours' %} has-unit{% endif %}">
+      <svg class="ico lead"><use href="#{% if field.name == 'email' %}i-mail{% elif field.name == 'telephone' %}i-phone{% elif field.name == 'username' or field.name == 'first_name' or field.name == 'last_name' or field.name == 'gerant' or field.name == 'transporteur' %}i-user{% elif 'password' in field.name %}i-lock{% elif field.name == 'raison_sociale' or field.name == 'entreprise' %}i-building{% elif field.name == 'matricule_fiscale' %}i-id{% elif field.name == 'adresse' %}i-pin{% elif field.name == 'poids_kg' or field.name == 'capacite_kg' %}i-weight{% elif field.name == 'prix' %}i-tag{% elif field.name == 'delai_jours' %}i-clock{% elif field.name == 'immatriculation' or field.name == 'vehicule' or field.name == 'type_vehicule' %}i-truck{% elif field.name == 'reference' %}i-hash{% elif field.name == 'expedition' %}i-box{% elif field.name == 'status' or field.name == 'role' or field.name == 'type_entreprise' %}i-flag{% else %}i-pen{% endif %}"/></svg>
+      {{ field }}
+      {% if field.name == 'poids_kg' or field.name == 'capacite_kg' %}<span class="unit">kg</span>{% elif field.name == 'prix' %}<span class="unit">DT</span>{% elif field.name == 'delai_jours' %}<span class="unit">jours</span>{% endif %}
+    </div>
+  {% endif %}
+
+  {% if field.help_text and field.widget_type != 'checkbox' %}<small>{{ field.help_text|safe }}</small>{% endif %}
+  {% for e in field.errors %}<small class="err">{{ e }}</small>{% endfor %}
+</div>

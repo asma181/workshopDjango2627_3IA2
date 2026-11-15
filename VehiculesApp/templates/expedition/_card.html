@@ -1,0 +1,17 @@
+{# Carte d'expédition. Variable : e (Expedition) ; cta (libellé du bouton, optionnel) #}
+{% url 'expedition_detail' e.pk as detail_url %}
+<article class="ship-card">
+  <div class="ship-top">
+    <span class="ship-ref"><svg class="ico"><use href="#i-box"/></svg> {{ e.reference }}</span>
+    <span class="badge badge-{{ e.status }}">{{ e.get_status_display }}</span>
+  </div>
+  <ul class="meta">
+    <li><svg class="ico"><use href="#i-weight"/></svg> {{ e.poids_kg|floatformat:"-2" }} kg</li>
+    <li><svg class="ico"><use href="#i-building"/></svg> {{ e.entreprise.raison_sociale }}</li>
+    <li><svg class="ico"><use href="#i-calendar"/></svg> {{ e.created_at|date:"d/m/Y" }}</li>
+  </ul>
+  <div class="ship-foot">
+    <span class="shipper-name">{{ e.offres.count }} offre{{ e.offres.count|pluralize }}</span>
+    <a class="btn btn-dark btn-sm" href="{{ detail_url|default:'#' }}">{{ cta|default:"Voir" }} <svg class="ico"><use href="#i-arrow"/></svg></a>
+  </div>
+</article>

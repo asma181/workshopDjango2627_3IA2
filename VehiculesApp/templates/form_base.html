@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{# Gabarit commun des formulaires d'ajout / modification. Les pages enfants remplissent les blocs ci-dessous. #}
+{% block content %}
+<main class="page"><div class="container">
+  <div class="form-layout">
+    <form class="card form-card" method="post">{% csrf_token %}
+      <div class="form-head">
+        <span class="fi">{% block form_icon %}<svg class="ico"><use href="#i-pen"/></svg>{% endblock %}</span>
+        <div><h3>{% block form_title %}{% endblock %}</h3><p>{% block form_sub %}{% endblock %}</p></div>
+      </div>
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% block form_fields %}<div class="form-grid">{% for field in form %}{% include "_field.html" %}{% endfor %}</div>{% endblock %}
+      <div class="form-foot">
+        <a class="btn btn-outline" href="{% block cancel_url %}#{% endblock %}">Annuler</a>
+        <button class="btn btn-primary" type="submit">{% block submit_label %}Enregistrer{% endblock %} <svg class="ico"><use href="#i-check"/></svg></button>
+      </div>
+    </form>
+    <aside class="form-aside">{% block form_aside %}{% endblock %}</aside>
+  </div>
+</div></main>
+{% endblock %}

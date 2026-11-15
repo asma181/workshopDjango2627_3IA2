@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{# Profil d'une entreprise. Contexte : object. #}
+{% block title %}{{ object.raison_sociale }} — TransConnect{% endblock %}
+{% block page_title %}{{ object.raison_sociale }}{% endblock %}
+{% block crumb %}<a href="{{ entreprises_url|default:'#' }}">Entreprises</a> / {{ object.raison_sociale }}{% endblock %}
+{% block banner_extra %}
+  {% if user.role == 'admin' or object.gerant_id == user.pk %}
+    {% url 'entreprise_update' object.pk as update_url %}{% url 'entreprise_delete' object.pk as delete_url %}
+    <div class="banner-actions" style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-primary btn-sm" href="{{ update_url|default:'#' }}"><svg class="ico"><use href="#i-pen"/></svg> Modifier</a>
+      <a class="btn btn-ghost-light btn-sm" href="{{ delete_url|default:'#' }}"><svg class="ico"><use href="#i-trash"/></svg> Supprimer</a>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <div class="detail" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="profile-head">
+        <div class="avatar">{{ object.raison_sociale|slice:":1"|upper }}</div>
+        <div><h3 style="margin:0">{{ object.raison_sociale }}</h3><span class="badge badge-{{ object.type_entreprise }}">{{ object.get_type_entreprise_display }}</span></div>
+      </div>
+      <dl class="facts">
+        <dt>Matricule fiscale</dt><dd>{{ object.matricule_fiscale }}</dd>
+        <dt>Adresse</dt><dd>{{ object.adresse }}</dd>
+        <dt>Gérant</dt><dd>{{ object.gerant.get_full_name|default:object.gerant.username }}</dd>
+        <dt>E-mail</dt><dd>{{ object.gerant.email }}</dd>
+        <dt>Téléphone</dt><dd>{{ object.gerant.telephone }}</dd>
+        <dt>Membre depuis</dt><dd>{{ object.created_at|date:"F Y" }}</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      {% if object.type_entreprise == 'transporteur' %}
+        <h3><svg class="ico"><use href="#i-truck"/></svg> Flotte ({{ object.vehicules.count }})</h3>
+        {% for v in object.vehicules.all %}
+          <p style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:8px"><span><strong>{{ v.immatriculation }}</strong> · {{ v.get_type_vehicule_display }}</span><span class="muted">{{ v.capacite_kg }} kg</span></p>
+        {% empty %}<p class="muted">Aucun véhicule déclaré.</p>{% endfor %}
+      {% else %}
+        <h3><svg class="ico"><use href="#i-box"/></svg> Expéditions ({{ object.expeditions.count }})</h3>
+        {% for e in object.expeditions.all|slice:":6" %}
+          <p style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:8px"><strong>{{ e.reference }}</strong><span class="badge badge-{{ e.status }}">{{ e.get_status_display }}</span></p>
+        {% empty %}<p class="muted">Aucune expédition publiée.</p>{% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div></main>
+{% endblock %}

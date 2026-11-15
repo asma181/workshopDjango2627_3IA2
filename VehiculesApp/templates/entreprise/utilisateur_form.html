@@ -1,0 +1,20 @@
+{% extends "form_base.html" %}
+{# Ajout (object absent) ou modification (object défini) d'un utilisateur (Utilsateur). #}
+{% block title %}{% if object.pk %}Modifier l'utilisateur{% else %}Nouvel utilisateur{% endif %} — TransConnect{% endblock %}
+{% block page_title %}{% if object.pk %}Modifier {{ object.username }}{% else %}Nouvel utilisateur{% endif %}{% endblock %}
+{% block crumb %}<a href="{{ utilisateurs_url|default:'#' }}">Utilisateurs</a> / {% if object.pk %}Modifier{% else %}Nouveau{% endif %}{% endblock %}
+{% block form_icon %}<svg class="ico"><use href="#i-user"/></svg>{% endblock %}
+{% block form_title %}Compte utilisateur{% endblock %}
+{% block form_sub %}Identifiants de connexion et coordonnées du compte.{% endblock %}
+{% block cancel_url %}{{ utilisateurs_url|default:'#' }}{% endblock %}
+{% block form_aside %}
+  <div class="aside-card">
+    <h4><svg class="ico"><use href="#i-shield"/></svg> Règles du compte</h4>
+    <ul>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>L'e-mail doit se terminer par <code>@gmail.com</code>.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Le téléphone compte <strong>8 chiffres</strong>.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Le rôle <strong>chargeur</strong>, <strong>transporteur</strong> ou <strong>admin</strong> détermine l'espace auquel l'utilisateur accède.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>L'identifiant (<code>AAuserNN</code>) est généré automatiquement.</span></li>
+    </ul>
+  </div>
+{% endblock %}

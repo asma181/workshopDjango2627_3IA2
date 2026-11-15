@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Supprimer l'entreprise — TransConnect{% endblock %}
+{% block page_title %}Supprimer l'entreprise{% endblock %}
+{% block crumb %}<a href="{{ entreprises_url|default:'#' }}">Entreprises</a> / Suppression{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <form class="card form-card narrow confirm" method="post">{% csrf_token %}
+    <span class="fi"><svg class="ico"><use href="#i-trash"/></svg></span>
+    <h3 style="justify-content:center">Supprimer cette entreprise ?</h3>
+    <p class="muted"><strong>{{ object.raison_sociale }}</strong> · {{ object.get_type_entreprise_display }}<br>Ses véhicules et ses expéditions seront supprimés avec elle. Cette action est définitive.</p>
+    <div class="form-foot">
+      <a class="btn btn-outline" href="{{ entreprises_url|default:'#' }}">Annuler</a>
+      <button class="btn btn-danger" type="submit">Oui, supprimer</button>
+    </div>
+  </form>
+</div></main>
+{% endblock %}

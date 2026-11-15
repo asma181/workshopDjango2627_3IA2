@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Supprimer l'expédition — TransConnect{% endblock %}
+{% block page_title %}Supprimer l'expédition{% endblock %}
+{% block crumb %}<a href="{{ expeditions_url|default:'#' }}">Expéditions</a> / Suppression{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <form class="card form-card narrow confirm" method="post">{% csrf_token %}
+    <span class="fi"><svg class="ico"><use href="#i-trash"/></svg></span>
+    <h3 style="justify-content:center">Supprimer cette expédition ?</h3>
+    <p class="muted"><strong>{{ object.reference }}</strong> · {{ object.poids_kg|floatformat:"-2" }} kg<br>Les offres associées seront supprimées avec elle. Cette action est définitive.</p>
+    <div class="form-foot">
+      <a class="btn btn-outline" href="{{ expeditions_url|default:'#' }}">Annuler</a>
+      <button class="btn btn-danger" type="submit">Oui, supprimer</button>
+    </div>
+  </form>
+</div></main>
+{% endblock %}

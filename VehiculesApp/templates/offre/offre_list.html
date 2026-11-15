@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{# Liste des offres. Contexte : object_list (+ pagination). #}
+{% block title %}Offres — TransConnect{% endblock %}
+{% block page_title %}{% if user.role == 'chargeur' %}Offres reçues{% elif user.role == 'transporteur' %}Mes offres{% else %}Toutes les offres{% endif %}{% endblock %}
+{% block crumb %}Offres{% endblock %}
+{% block banner_extra %}
+  {% if user.role == 'transporteur' or user.role == 'admin' %}
+  {% url 'offre_create' as offre_create_url %}
+  <div class="banner-actions"><a class="btn btn-primary" href="{{ offre_create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Nouvelle offre</a></div>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container">
+  <div class="chips">
+    <a class="chip{% if not request.GET.status %} active{% endif %}" href="?">Toutes</a>
+    <a class="chip{% if request.GET.status == 'proposee' %} active{% endif %}" href="?status=proposee">Proposées</a>
+    <a class="chip{% if request.GET.status == 'acceptee' %} active{% endif %}" href="?status=acceptee">Acceptées</a>
+    <a class="chip{% if request.GET.status == 'refusee' %} active{% endif %}" href="?status=refusee">Refusées</a>
+    <a class="chip{% if request.GET.status == 'retiree' %} active{% endif %}" href="?status=retiree">Retirées</a>
+  </div>
+
+  {% if object_list %}
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Expédition</th>{% if user.role != 'transporteur' %}<th>Transporteur</th>{% endif %}<th>Véhicule</th><th>Prix</th><th>Délai</th><th>Statut</th><th>Proposée le</th><th></th></tr></thead>
+      <tbody>
+        {% for o in object_list %}
+        {% url 'expedition_detail' o.expedition_id as detail_url %}{% url 'offre_update' o.pk as update_url %}{% url 'offre_delete' o.pk as delete_url %}
+        <tr>
+          <td><div class="cell-id"><span class="mini-avatar"><svg class="ico"><use href="#i-tag"/></svg></span><a href="{{ detail_url|default:'#' }}"><strong>{{ o.expedition.reference }}</strong></a></div></td>
+          {% if user.role != 'transporteur' %}<td>{{ o.transporteur.entreprise.raison_sociale|default:o.transporteur.username }}</td>{% endif %}
+          <td>{{ o.vehicule.immatriculation }}<br><span class="muted">{{ o.vehicule.get_type_vehicule_display }}</span></td>
+          <td><strong>{{ o.prix|floatformat:"-2" }} DT</strong></td>
+          <td>{{ o.delai_jours }} j</td>
+          <td><span class="badge badge-{{ o.status }}">{{ o.get_status_display }}</span></td>
+          <td>{{ o.date_proposition|date:"d/m/Y" }}</td>
+          <td class="right"><div class="row-actions">
+            <a class="icon-btn" title="Voir l'expédition" href="{{ detail_url|default:'#' }}"><svg class="ico"><use href="#i-eye"/></svg></a>
+            {% if user.role == 'admin' or o.transporteur_id == user.pk %}
+              {% if o.status == 'proposee' %}<a class="icon-btn" title="Modifier" href="{{ update_url|default:'#' }}"><svg class="ico"><use href="#i-pen"/></svg></a>{% endif %}
+              <a class="icon-btn danger" title="Supprimer" href="{{ delete_url|default:'#' }}"><svg class="ico"><use href="#i-trash"/></svg></a>
+            {% endif %}
+          </div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><svg class="ico"><use href="#i-tag"/></svg><p>Aucune offre à afficher.</p>
+    {% if user.role == 'transporteur' %}<a class="btn btn-primary" href="{{ expeditions_url|default:'#' }}">Parcourir les expéditions</a>{% endif %}</div>
+  {% endif %}
+  {% include "_pagination.html" %}
+</div></main>
+{% endblock %}

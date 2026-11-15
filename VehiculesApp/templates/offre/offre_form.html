@@ -1,0 +1,22 @@
+{% extends "form_base.html" %}
+{# Ajout / modification d'une offre. Contexte : form ; expedition (optionnel : affiche son récapitulatif) ; object en modification. #}
+{% block title %}{% if object.pk %}Modifier l'offre{% else %}Faire une offre{% endif %} — TransConnect{% endblock %}
+{% block page_title %}{% if object.pk %}Modifier l'offre{% else %}Faire une offre{% endif %}{% endblock %}
+{% block crumb %}<a href="{{ offres_url|default:'#' }}">Offres</a> / {% if object.pk %}Modifier{% else %}Nouvelle{% endif %}{% endblock %}
+{% block form_icon %}<svg class="ico"><use href="#i-tag"/></svg>{% endblock %}
+{% block form_title %}{% if object.pk %}Modifier mon offre{% else %}Votre proposition{% endif %}{% endblock %}
+{% block form_sub %}Un prix, un délai et un véhicule : le chargeur compare puis attribue.{% endblock %}
+{% block cancel_url %}{{ offres_url|default:'#' }}{% endblock %}
+{% block submit_label %}{% if object.pk %}Enregistrer{% else %}Envoyer mon offre{% endif %}{% endblock %}
+{% block form_aside %}
+  {% if expedition %}{% include "expedition/_resume.html" with e=expedition %}{% endif %}
+  <div class="aside-card">
+    <h4><svg class="ico"><use href="#i-shield"/></svg> Avant d'envoyer</h4>
+    <ul>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>L'expédition doit être <strong>publiée</strong>.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Le véhicule doit appartenir à votre entreprise et être <strong>disponible</strong>.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Sa capacité doit couvrir le poids de l'expédition.</span></li>
+      <li><svg class="ico"><use href="#i-check"/></svg><span>Une seule offre « proposée » par entreprise et par expédition.</span></li>
+    </ul>
+  </div>
+{% endblock %}

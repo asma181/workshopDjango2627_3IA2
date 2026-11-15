@@ -1,0 +1,35 @@
+{# Carte d'offre. Variables : o (Offre), expedition ; mode = "chargeur" | "transporteur" ; moins / plus (offres de référence, optionnel). #}
+<div class="offer-card {% if o.status == 'acceptee' %}accepted{% elif mode == 'chargeur' and o.status == 'proposee' and o.pk == moins.pk %}best{% endif %}">
+  <div class="who">
+    {% if mode == 'chargeur' %}{{ o.transporteur.entreprise.raison_sociale|default:o.transporteur.username }}{% else %}{{ o.vehicule.get_type_vehicule_display }} {{ o.vehicule.immatriculation }}{% endif %}
+    {% if mode == 'chargeur' and o.status == 'proposee' and o.pk == moins.pk %}<span class="badge badge-best">Moins cher</span>{% endif %}
+    {% if mode == 'chargeur' and o.status == 'proposee' and o.pk == plus.pk %}<span class="badge badge-fast">Plus rapide</span>{% endif %}
+    {% if mode == 'transporteur' or o.status != 'proposee' %}<span class="badge badge-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}
+  </div>
+  <div class="price">{{ o.prix|floatformat:"-2" }} DT<small>livraison en {{ o.delai_jours }} jour{{ o.delai_jours|pluralize }}</small></div>
+  {% if mode == 'chargeur' %}
+    <ul class="meta">
+      <li><svg class="ico"><use href="#i-truck"/></svg> {{ o.vehicule.get_type_vehicule_display }} {{ o.vehicule.immatriculation }} · {{ o.vehicule.capacite_kg }} kg</li>
+      <li><svg class="ico"><use href="#i-calendar"/></svg> {{ o.date_proposition|date:"d/m/Y" }}</li>
+    </ul>
+  {% endif %}
+
+  {% if mode == 'chargeur' and expedition.status == 'publiee' and o.status == 'proposee' %}
+    {% url 'offre_accepter' o.pk as accepter_url %}
+    <form class="offer-actions" method="post" action="{{ accepter_url|default:'#' }}">{% csrf_token %}
+      <button class="btn btn-primary btn-sm" type="submit"><svg class="ico"><use href="#i-check"/></svg> Attribuer à ce transporteur</button>
+    </form>
+  {% elif mode == 'transporteur' %}
+    <div class="offer-actions">
+      {% if o.status == 'proposee' %}
+        {% url 'offre_retirer' o.pk as retirer_url %}
+        <form method="post" action="{{ retirer_url|default:'#' }}">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Retirer mon offre</button></form>
+      {% elif o.status == 'acceptee' and expedition.status != 'livree' and expedition.status != 'annulee' %}
+        {% url 'expedition_avancer' expedition.pk as avancer_url %}
+        <form method="post" action="{{ avancer_url|default:'#' }}">{% csrf_token %}
+          <button class="btn btn-primary btn-sm" type="submit">{% if expedition.status == 'attribuee' %}Marquer « en cours »{% else %}Marquer « livrée »{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>

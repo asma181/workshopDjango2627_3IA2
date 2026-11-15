@@ -190,7 +190,7 @@ class Offre(models.Model):
                 ancien_statut = (
                     Offre.objects
                     .filter(pk=self.pk)
-                    .values_list("statut", flat=True)
+                    .values_list("status", flat=True)
                     .first()
                 )
 
