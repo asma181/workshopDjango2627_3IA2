@@ -1,3 +1,4 @@
+from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
@@ -11,17 +12,19 @@ from django.views.generic import (
 )
 
 from .forms import EntrepriseForm, UtilsateurCreationForm
-from .models import entreprise
+from .models import Utilsateur, entreprise
 
 
-class SignUpView(FormView):
+class SignUpView(CreateView):
+    model = Utilsateur
     form_class = UtilsateurCreationForm
-    template_name = "entreprise/register.html"
-    success_url = reverse_lazy("login")
+    template_name = "registration/inscription.html"
+    success_url = reverse_lazy("home")
 
     def form_valid(self, form):
-        form.save()
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        login(self.request, form.instance)
+        return response
 
 
 class EntrepriseListView(ListView):
@@ -53,10 +56,18 @@ class EntrepriseCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = entreprise
     form_class = EntrepriseForm
     template_name = "entreprise/entreprise_form.html"
-    success_url = reverse_lazy("entreprise_list")
+    success_url = reverse_lazy("expedition_list")
 
     def test_func(self):
-        return self.request.user.role == "admin"
+        return getattr(self.request.user, "entreprise", None) is None
+
+    def form_valid(self, form):
+        form.instance.gerant = self.request.user
+        response = super().form_valid(form)
+        if self.request.user.role != "admin":
+            self.request.user.role = self.object.type_entreprise
+            self.request.user.save(update_fields=["role"])
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -85,6 +96,13 @@ class EntrepriseUpdateView(EntrepriseAccessMixin, UpdateView):
     form_class = EntrepriseForm
     template_name = "entreprise/entreprise_form.html"
     success_url = reverse_lazy("entreprise_list")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if self.request.user.role != "admin":
+            self.request.user.role = self.object.type_entreprise
+            self.request.user.save(update_fields=["role"])
+        return response
 
     def get_queryset(self):
         queryset = super().get_queryset()

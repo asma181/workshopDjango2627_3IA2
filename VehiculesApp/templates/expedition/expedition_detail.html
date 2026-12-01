@@ -4,7 +4,7 @@
 {% block page_title %}Expédition {{ object.reference }}{% endblock %}
 {% block crumb %}<a href="{{ expeditions_url|default:'#' }}">Expéditions</a> / {{ object.reference }}{% endblock %}
 {% block banner_extra %}
-  {% if user.role == 'admin' or object.entreprise_id == user.entreprise.pk %}
+  {% if user.entreprise.type_entreprise == 'chargeur' and object.entreprise_id == user.entreprise.pk %}
     {% url 'expedition_update' object.pk as update_url %}{% url 'expedition_delete' object.pk as delete_url %}
     <div class="banner-actions" style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="btn btn-primary btn-sm" href="{{ update_url|default:'#' }}"><svg class="ico"><use href="#i-pen"/></svg> Modifier</a>
@@ -37,7 +37,7 @@
       {% elif form %}
         {% include "offre/_form.html" with expedition=object action=offre_action %}
 
-      {% elif object.status == 'publiee' %}
+      {% elif user.is_authenticated and user.entreprise.type_entreprise == 'transporteur' and object.status == 'publiee' %}
         {% url 'offre_create' as offre_create_url %}
         <h3><svg class="ico"><use href="#i-tag"/></svg> Faire une offre</h3>
         <p class="muted">Proposez un prix et un délai avec l'un de vos véhicules disponibles.</p>

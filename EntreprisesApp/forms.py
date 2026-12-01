@@ -9,20 +9,21 @@ class UtilsateurCreationForm(UserCreationForm):
         model = Utilsateur
         fields = (
             "username",
-            "first_name",
-            "last_name",
             "email",
             "telephone",
-            "role",
         )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        role_choices = Utilsateur._meta.get_field("role").choices
-        self.fields["role"].choices = [
-            choice for choice in role_choices if choice[0] != "admin"
-        ]
-        self.fields["role"].initial = "chargeur"
+        self.fields["email"].required = True
+        self.fields["telephone"].required = True
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.role = "chargeur"
+        if commit:
+            user.save()
+        return user
 
 class EntrepriseForm(forms.ModelForm):
     class Meta:
@@ -32,7 +33,6 @@ class EntrepriseForm(forms.ModelForm):
             'matricule_fiscale',
             'type_entreprise',
             'adresse',
-            'gerant'
         ]
 
         widgets = {
@@ -50,8 +50,5 @@ class EntrepriseForm(forms.ModelForm):
             'adresse': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Adresse de l entreprise'
-            }),
-            'gerant': forms.Select(attrs={
-                'class': 'form-control'
             }),
         }

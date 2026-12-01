@@ -4,7 +4,7 @@
 {% block page_title %}{% if user.role == 'chargeur' %}Mes expéditions{% else %}Expéditions{% endif %}{% endblock %}
 {% block crumb %}Expéditions{% endblock %}
 {% block banner_extra %}
-  {% if user.role == 'chargeur' or user.role == 'admin' %}
+  {% if user.is_authenticated and user.entreprise.type_entreprise == 'chargeur' %}
   <div class="banner-actions"><a class="btn btn-primary" href="{{ expedition_create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Nouvelle expédition</a></div>
   {% endif %}
 {% endblock %}

@@ -30,6 +30,11 @@ class Expedition(models.Model):
         validators=[MinValueValidator(0.01)],
     )
 
+    ville_depart = models.CharField(max_length=100)
+    ville_arrivee = models.CharField(max_length=100)
+    date_souhaitee = models.DateField()
+    description = models.TextField(blank=True)
+
     status = models.CharField(
         max_length=20,
         choices=[

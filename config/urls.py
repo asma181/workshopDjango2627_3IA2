@@ -25,7 +25,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path(
         "accounts/login/",
-        auth_views.LoginView.as_view(template_name="entreprise/login.html"),
+        auth_views.LoginView.as_view(template_name="registration/login.html"),
         name="login",
     ),
     path(
@@ -34,12 +34,14 @@ urlpatterns = [
         name="logout",
     ),
     path("accounts/register/", SignUpView.as_view(), name="register"),
+    path("inscription/", SignUpView.as_view(), name="inscription"),
     path("expeditions/", include("ExpeditionsApp.urls")),
     path("vehicules/", include("VehiculesApp.urls")),
     path('entreprises/', include('EntreprisesApp.urls')),
     path("offres/", include("OffresApp.urls")),
     path("", home, name="home"),
     path("", home, name="homepage"),
+    path("compte/",include('django.contrib.auth.urls')),
 
 ]
 

@@ -4,8 +4,10 @@
 {% block page_title %}Entreprises{% endblock %}
 {% block crumb %}Entreprises{% endblock %}
 {% block banner_extra %}
+  {% if user.is_authenticated and not user.entreprise %}
   {% url 'entreprise_create' as create_url %}
-  <div class="banner-actions"><a class="btn btn-primary" href="{{ create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Nouvelle entreprise</a></div>
+  <div class="banner-actions"><a class="btn btn-primary" href="{{ create_url }}"><svg class="ico"><use href="#i-plus"/></svg> Nouvelle entreprise</a></div>
+  {% endif %}
 {% endblock %}
 
 {% block content %}

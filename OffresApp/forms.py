@@ -1,6 +1,5 @@
 from django import forms
 
-from EntreprisesApp.models import entreprise
 from VehiculesApp.models import vehicules
 from ExpeditionsApp.models import Expedition
 from .models import Offre
@@ -28,10 +27,8 @@ class OffreForm(forms.ModelForm):
                     disponible=True
                 )
                 return
-            company = entreprise.objects.filter(
-                gerant=user, type_entreprise="transporteur"
-            ).first()
-            if company:
+            company = getattr(user, "entreprise", None)
+            if company and company.type_entreprise == "transporteur":
                 self.fields["vehicule"].queryset = company.vehicules.filter(
                     disponible=True
                 )

@@ -4,15 +4,16 @@
 {% url 'login' as login_url %}
 {% url 'logout' as logout_url %}
 {% url 'register' as register_url %}
-{% url 'dashboard' as dashboard_url %}
+{% url 'home' as dashboard_url %}
 {% url 'expedition_list' as expeditions_url %}
 {% url 'expedition_create' as expedition_create_url %}
 {% url 'offre_list' as offres_url %}
 {% url 'vehicule_list' as vehicules_url %}
 {% url 'vehicule_create' as vehicule_create_url %}
 {% url 'entreprise_list' as entreprises_url %}
-{% url 'utilisateur_list' as utilisateurs_url %}
+{% url 'entreprise_create' as entreprise_create_url %}
 {% url 'entreprise_detail' user.entreprise.pk as mon_entreprise_url %}
+{% url 'password_change' as password_change_url %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -83,19 +84,21 @@
         <a href="{{ dashboard_url|default:'#' }}">Tableau de bord</a>
         {% if user.role == 'admin' %}
           <a href="{{ entreprises_url|default:'#' }}">Entreprises</a>
-          <a href="{{ utilisateurs_url|default:'#' }}">Utilisateurs</a>
           <a href="{{ expeditions_url|default:'#' }}">Expéditions</a>
           <a href="{{ vehicules_url|default:'#' }}">Véhicules</a>
           <a href="{{ offres_url|default:'#' }}">Offres</a>
-        {% elif user.role == 'chargeur' %}
+        {% elif user.entreprise.type_entreprise == 'chargeur' %}
           <a href="{{ expeditions_url|default:'#' }}">Mes expéditions</a>
           <a href="{{ offres_url|default:'#' }}">Offres reçues</a>
           <a href="{{ mon_entreprise_url|default:'#' }}">Mon entreprise</a>
-        {% else %}
+        {% elif user.entreprise.type_entreprise == 'transporteur' %}
           <a href="{{ expeditions_url|default:'#' }}">Expéditions</a>
           <a href="{{ offres_url|default:'#' }}">Mes offres</a>
           <a href="{{ vehicules_url|default:'#' }}">Ma flotte</a>
           <a href="{{ mon_entreprise_url|default:'#' }}">Mon entreprise</a>
+        {% endif %}
+        {% if not user.entreprise %}
+          <a href="{{ entreprise_create_url }}">Créer mon entreprise</a>
         {% endif %}
       {% else %}
         <a href="{{ home_url|default:'/' }}">Accueil</a>
@@ -110,9 +113,11 @@
         <form class="logout-form" method="post" action="{{ logout_url|default:'#' }}">{% csrf_token %}
           <button class="link-btn" type="submit">Déconnexion</button>
         </form>
-        {% if user.role == 'chargeur' %}
+        <span class="username">{{ user.username }}</span>
+        {% if password_change_url|default:'' %}<a class="link-btn" href="{{ password_change_url }}">Mot de passe</a>{% endif %}
+        {% if user.entreprise.type_entreprise == 'chargeur' %}
           <a class="btn btn-primary btn-sm" href="{{ expedition_create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Publier</a>
-        {% elif user.role == 'transporteur' %}
+        {% elif user.entreprise.type_entreprise == 'transporteur' %}
           <a class="btn btn-primary btn-sm" href="{{ vehicule_create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Véhicule</a>
         {% endif %}
       {% else %}

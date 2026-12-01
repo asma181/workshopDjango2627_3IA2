@@ -4,7 +4,7 @@
 {% block page_title %}{% if user.role == 'chargeur' %}Offres reçues{% elif user.role == 'transporteur' %}Mes offres{% else %}Toutes les offres{% endif %}{% endblock %}
 {% block crumb %}Offres{% endblock %}
 {% block banner_extra %}
-  {% if user.role == 'transporteur' or user.role == 'admin' %}
+  {% if user.is_authenticated and user.entreprise.type_entreprise == 'transporteur' %}
   {% url 'offre_create' as offre_create_url %}
   <div class="banner-actions"><a class="btn btn-primary" href="{{ offre_create_url|default:'#' }}"><svg class="ico"><use href="#i-plus"/></svg> Nouvelle offre</a></div>
   {% endif %}

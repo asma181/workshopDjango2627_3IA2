@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from ExpeditionsApp.models import Expedition
+from EntreprisesApp.mixins import TransporteurRequisMixin
 from .forms import OffreForm
 from .models import Offre
 
@@ -39,13 +40,10 @@ class OffreListView(LoginRequiredMixin, ListView):
         return context
 
 
-class OffreCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+class OffreCreateView(TransporteurRequisMixin, CreateView):
     model = Offre
     form_class = OffreForm
     template_name = "offre/offre_form.html"
-
-    def test_func(self):
-        return self.request.user.role == "transporteur"
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

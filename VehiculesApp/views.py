@@ -2,6 +2,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
+from EntreprisesApp.mixins import TransporteurRequisMixin
+
 from .forms import vehiculeForm
 from .models import vehicules
 
@@ -39,32 +41,35 @@ class VehiculeListView(ListView):
         return context
 
 
-class VehiculeAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
+class VehiculesDeMonEntrepriseMixin(LoginRequiredMixin, UserPassesTestMixin):
     model = vehicules
 
     def test_func(self):
-        return self.request.user.role in {"admin", "transporteur"}
+        enterprise = getattr(self.request.user, "entreprise", None)
+        return self.request.user.role == "admin" or (
+            enterprise is not None
+            and enterprise.type_entreprise == "transporteur"
+        )
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        if self.request.user.role != "admin":
-            queryset = queryset.filter(entreprise__gerant=self.request.user)
-        return queryset
+        if self.request.user.role == "admin":
+            return queryset
+        enterprise = getattr(self.request.user, "entreprise", None)
+        if enterprise is None:
+            return queryset.none()
+        return queryset.filter(entreprise=enterprise)
 
 
-class VehiculeCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+class VehiculeCreateView(TransporteurRequisMixin, CreateView):
     model = vehicules
     form_class = vehiculeForm
     template_name = "vehicule/vehicule_form.html"
     success_url = reverse_lazy("vehicule_list")
 
-    def test_func(self):
-        return self.request.user.role in {"admin", "transporteur"}
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
+    def form_valid(self, form):
+        form.instance.entreprise = self.request.user.entreprise
+        return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -72,22 +77,17 @@ class VehiculeCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         return context
 
 
-class VehiculeUpdateView(VehiculeAccessMixin, UpdateView):
+class VehiculeUpdateView(VehiculesDeMonEntrepriseMixin, UpdateView):
     form_class = vehiculeForm
     template_name = "vehicule/vehicule_form.html"
     success_url = reverse_lazy("vehicule_list")
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["vehicules_url"] = reverse_lazy("vehicule_list")
         return context
 
 
-class VehiculeDeleteView(VehiculeAccessMixin, DeleteView):
+class VehiculeDeleteView(VehiculesDeMonEntrepriseMixin, DeleteView):
     template_name = "vehicule/vehicule_confirm_delete.html"
     success_url = reverse_lazy("vehicule_list")

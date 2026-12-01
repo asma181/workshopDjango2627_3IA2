@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from EntreprisesApp.models import entreprise
+from EntreprisesApp.mixins import ChargeurRequisMixin
 from OffresApp.forms import OffreForm
 from OffresApp.models import Offre
 from .forms import ExpeditionForm
@@ -107,25 +108,10 @@ class ExpeditionDetailView(DetailView):
         return context
 
 
-class ExpeditionFormMixin(LoginRequiredMixin, UserPassesTestMixin):
+class ExpeditionFormMixin(ChargeurRequisMixin):
     model = Expedition
     form_class = ExpeditionForm
     template_name = "expedition/expedition_form.html"
-
-    def test_func(self):
-        user = self.request.user
-        return user.role in {"admin", "chargeur"}
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
-
-    def get_queryset(self):
-        queryset = super().get_queryset()
-        if self.request.user.role != "admin":
-            queryset = queryset.filter(entreprise__gerant=self.request.user)
-        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -136,24 +122,32 @@ class ExpeditionFormMixin(LoginRequiredMixin, UserPassesTestMixin):
 class ExpeditionCreateView(ExpeditionFormMixin, CreateView):
     success_url = reverse_lazy("expedition_list")
 
+    def form_valid(self, form):
+        form.instance.entreprise = self.request.user.entreprise
+        return super().form_valid(form)
 
-class ExpeditionUpdateView(ExpeditionFormMixin, UpdateView):
-    success_url = reverse_lazy("expedition_list")
 
-
-class ExpeditionDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class ExpeditionDeMonEntrepriseMixin(ChargeurRequisMixin):
     model = Expedition
-    template_name = "expedition/expedition_confirm_delete.html"
-    success_url = reverse_lazy("expedition_list")
-
-    def test_func(self):
-        return self.request.user.role in {"admin", "chargeur"}
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        if self.request.user.role != "admin":
-            queryset = queryset.filter(entreprise__gerant=self.request.user)
-        return queryset
+        enterprise = getattr(self.request.user, "entreprise", None)
+        if enterprise is None:
+            return queryset.none()
+        return queryset.filter(entreprise=enterprise)
+
+
+class ExpeditionUpdateView(ExpeditionDeMonEntrepriseMixin, UpdateView):
+    form_class = ExpeditionForm
+    template_name = "expedition/expedition_form.html"
+    success_url = reverse_lazy("expedition_list")
+
+
+class ExpeditionDeleteView(ExpeditionDeMonEntrepriseMixin, DeleteView):
+    model = Expedition
+    template_name = "expedition/expedition_confirm_delete.html"
+    success_url = reverse_lazy("expedition_list")
 
 
 @require_POST

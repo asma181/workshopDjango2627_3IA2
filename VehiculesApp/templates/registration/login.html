@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Connexion — TransConnect{% endblock %}
+{% block banner %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-form">
+    <form class="inner" method="post">
+      {% csrf_token %}
+      <h2>Connexion</h2>
+      {{ form.as_p }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+      <p class="muted center" style="margin-top:18px">Pas encore de compte ? <a href="{% url 'inscription' %}">Inscrivez-vous</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}
