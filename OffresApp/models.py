@@ -1,4 +1,6 @@
 
+from decimal import Decimal
+
 from django.db import models, transaction
 from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
@@ -24,7 +26,7 @@ class Offre(models.Model):
     prix = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        validators=[MinValueValidator(0.01)],
+        validators=[MinValueValidator(Decimal("0.01"))],
     )
 
     delai_jours = models.PositiveIntegerField(

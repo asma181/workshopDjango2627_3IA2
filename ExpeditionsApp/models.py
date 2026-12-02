@@ -1,5 +1,6 @@
 
 import re
+from decimal import Decimal
 from django.db import models, transaction
 from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
@@ -27,7 +28,7 @@ class Expedition(models.Model):
     poids_kg = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        validators=[MinValueValidator(0.01)],
+        validators=[MinValueValidator(Decimal("0.01"))],
     )
 
     ville_depart = models.CharField(max_length=100)

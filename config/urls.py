@@ -15,13 +15,30 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.urls import path, include
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from rest_framework.authtoken.views import obtain_auth_token
 from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 from ExpeditionsApp.views import home
 from EntreprisesApp.views import SignUpView
+from ExpeditionsApp.views_api import ExpeditionViewSet
+from EntreprisesApp.views_api import EntrepriseViewSet
+from OffresApp.views_api import OffreViewSet
+from VehiculesApp.views_api import VehiculeViewSet
+
+router = DefaultRouter()
+router.register("expeditions", ExpeditionViewSet, basename="expedition")
+router.register("offres", OffreViewSet, basename="offre")
+router.register("vehicules", VehiculeViewSet, basename="vehicule")
+router.register("entreprises", EntrepriseViewSet, basename="entreprise")
 
 urlpatterns = [
+    path('api-auth/', include('rest_framework.urls')),
+    path("api/auth/token/", obtain_auth_token, name="api-token-auth"),
+    path("api/", include(router.urls)),
+
     path("admin/", admin.site.urls),
     path(
         "accounts/login/",

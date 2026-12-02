@@ -40,8 +40,20 @@ INSTALLED_APPS = [
     "EntreprisesApp",
     "VehiculesApp",
     "ExpeditionsApp",
-    "OffresApp"
+    "OffresApp",
+    "rest_framework",
+    "django_filters",
+    "rest_framework.authtoken",
 ]
+REST_FRAMEWORK = {
+    # Garde ici tes configurations existantes de filtres et pagination.
+
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+}
 AUTH_USER_MODEL = "EntreprisesApp.Utilsateur" 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
